@@ -1,0 +1,27 @@
+name: Build Windows
+on:
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    env:
+      GOOS: windows
+      GOARCH: amd64
+      CGO_ENABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Verify C compiler
+        shell: bash
+        run: gcc --version
+      - name: Build Windows binary
+        shell: bash
+        run: go build -o remote-touchpad.exe .
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: remote-touchpad-windows-amd64
+          path: remote-touchpad.exe
