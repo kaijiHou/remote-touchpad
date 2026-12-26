@@ -1,0 +1,34 @@
+name: Build Linux ARM64 (Ubuntu 20.04)
+on:
+  workflow_dispatch:
+
+jobs:
+  build-linux-arm64:
+    runs-on: ubuntu-24.04-arm
+    container:
+      image: ubuntu:20.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+      GOOS: linux
+      GOARCH: arm64
+      CGO_ENABLED: '1'
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates curl git tar gzip gcc libc6-dev \
+            libx11-dev libxrandr-dev libxtst-dev libxt-dev
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build Linux ARM64 binary
+        run: |
+          go build -tags=x11,uinput -o remote-touchpad .
+          file remote-touchpad || true
+          ldd remote-touchpad
+      - uses: actions/upload-artifact@v4
+        with:
+          name: remote-touchpad-linux-arm64
+          path: remote-touchpad
