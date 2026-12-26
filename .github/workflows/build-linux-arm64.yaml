@@ -25,8 +25,7 @@ jobs:
           go-version-file: go.mod
       - name: Build Linux ARM64 binary
         run: |
-          go build -tags=x11,uinput -o remote-touchpad .
-          file remote-touchpad || true
+          go build -buildvcs=false -tags=x11,uinput -o remote-touchpad .
           ldd remote-touchpad
       - uses: actions/upload-artifact@v4
         with:
